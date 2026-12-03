@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Workbench</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="shell brand"><span class="brand-mark" aria-hidden="true">▦</span> Image Workbench <span class="engine">C++ / OpenMP</span></div>
+    </header>
+    <main class="shell">
+        <div class="intro">
+            <h1>Image processing</h1>
+            <p>Apply Gaussian blur and Sobel edge detection, then compare sequential and OpenMP performance.</p>
+        </div>
+
+        <div class="workspace">
+            <section class="upload-panel" aria-labelledby="input-heading">
+                <h2 id="input-heading">Input image</h2>
+                <label id="drop-zone" class="drop-zone" for="file">
+                    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+                    <img id="preview" alt="Selected input image" hidden>
+                    <span id="drop-copy">
+                        <span class="upload-mark" aria-hidden="true">+</span>
+                        <strong>Choose an image or drop it here</strong>
+                        <span>PNG recommended · up to 12 MB and 32 megapixels</span>
+                    </span>
+                </label>
+                <div class="actions">
+                    <button id="sample" class="secondary" type="button">Use sample</button>
+                    <button id="run" class="primary" type="button" disabled>Run pipeline</button>
+                </div>
+                <p id="file-name" class="file-name" hidden></p>
+                <p id="error" class="error" role="alert" hidden></p>
+            </section>
+            <section class="pipeline" aria-labelledby="pipeline-heading">
+                <h2 id="pipeline-heading">Processing checklist</h2>
+                <ol id="steps">
+                    <li data-step="load"><span class="step-icon" aria-hidden="true"></span><span><strong>Load image</strong><small>Decode as grayscale</small></span><span class="state">Waiting</span></li>
+                    <li data-step="gaussian"><span class="step-icon" aria-hidden="true"></span><span><strong>Gaussian blur</strong><small>Time sequential and OpenMP runs</small></span><span class="state">Waiting</span></li>
+                    <li data-step="sobel"><span class="step-icon" aria-hidden="true"></span><span><strong>Sobel edge detection</strong><small>Time the same four thread counts</small></span><span class="state">Waiting</span></li>
+                    <li data-step="verify"><span class="step-icon" aria-hidden="true"></span><span><strong>Verify and export</strong><small>Check pixel agreement and write PNGs and CSV</small></span><span class="state">Waiting</span></li>
+                    <li data-step="results"><span class="step-icon" aria-hidden="true"></span><span><strong>Show results</strong><small>Load the images and benchmark data</small></span><span class="state">Waiting</span></li>
+                </ol>
+                <p id="announcement" class="sr-only" role="status"></p>
+            </section>
+        </div>
+
+        <section id="results" class="results" aria-labelledby="results-heading" hidden>
+            <div class="results-heading">
+                <h2 id="results-heading">Results</h2>
+                <a id="download" class="secondary" download="benchmark_results.csv">Download CSV</a>
+            </div>
+            <div id="image-results" class="image-results"></div>
+            <div class="benchmark">
+                <h3>Benchmark timings</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Filter</th><th>Threads requested</th><th>Sequential (ms)</th><th>OpenMP (ms)</th><th>Speedup</th><th>Pixels match</th></tr></thead>
+                        <tbody id="timings"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

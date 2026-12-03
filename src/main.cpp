@@ -61,7 +61,7 @@ int main()
 
         cout << "Image loaded successfully!\n";
         cout << "Width: " << image.cols << "\n";
-        cout << "Height: " << image.rows << "\n";
+        cout << "Height: " << image.rows << endl;
 
         const vector<int> threadCounts = defaultThreadCounts();
         const vector<Filter> filters = {
@@ -72,6 +72,7 @@ int main()
 
         for (const Filter filter : filters)
         {
+            cout << "Processing " << filterName(filter) << endl;
             const FilterBenchmark benchmark =
                 benchmarkThreadCounts(image, filter, threadCounts);
 
@@ -86,6 +87,7 @@ int main()
                 }
             }
 
+            cout << "Verified " << filterName(filter) << endl;
             const string baseName =
                 filter == Filter::Gaussian ? "gaussian" : "sobel";
 
@@ -112,7 +114,7 @@ int main()
             allResults);
 
         cout << "Benchmark results saved to "
-             << "images/output/benchmark_results.csv\n";
+             << "images/output/benchmark_results.csv" << endl;
         cout << "Run scripts/plot_results.py to create the performance chart.\n";
     }
     catch (const exception &error)
