@@ -32,52 +32,24 @@ std::vector<int> defaultThreadCounts()
     return {1, 2, 4, 8};
 }
 
-BenchmarkResult benchmarkFilter(
-    const cv::Mat &input,
-    Filter filter,
-    int numThreads)
-{
-    if (numThreads <= 0)
-    {
-        throw std::invalid_argument("Thread count must be greater than zero.");
-    }
-
-    cv::Mat sequentialOutput;
-    cv::Mat parallelOutput;
-
-    const Clock::time_point sequentialStart = Clock::now();
-    processSequential(input, sequentialOutput, filter);
-    const Clock::time_point sequentialEnd = Clock::now();
-
-    const Clock::time_point parallelStart = Clock::now();
-    processParallel(input, parallelOutput, filter, numThreads);
-    const Clock::time_point parallelEnd = Clock::now();
-
-    const double sequentialMilliseconds =
-        elapsedMilliseconds(sequentialStart, sequentialEnd);
-    const double parallelMilliseconds =
-        elapsedMilliseconds(parallelStart, parallelEnd);
-
-    BenchmarkResult result{
-        filter,
-        numThreads,
-        sequentialMilliseconds,
-        parallelMilliseconds,
-        parallelMilliseconds > 0.0
-            ? sequentialMilliseconds / parallelMilliseconds
-            : 0.0,
-        imagesEquivalent(sequentialOutput, parallelOutput)};
-
-    return result;
-}
-
-std::vector<BenchmarkResult> benchmarkThreadCounts(
+FilterBenchmark benchmarkThreadCounts(
     const cv::Mat &input,
     Filter filter,
     const std::vector<int> &threadCounts)
 {
-    std::vector<BenchmarkResult> results;
-    results.reserve(threadCounts.size());
+    FilterBenchmark benchmark;
+    benchmark.results.reserve(threadCounts.size());
+
+    if (threadCounts.empty())
+    {
+        return benchmark;
+    }
+
+    const Clock::time_point sequentialStart = Clock::now();
+    processSequential(input, benchmark.sequentialOutput, filter);
+    const Clock::time_point sequentialEnd = Clock::now();
+    const double sequentialMilliseconds =
+        elapsedMilliseconds(sequentialStart, sequentialEnd);
 
     for (const int numThreads : threadCounts)
     {
@@ -86,10 +58,27 @@ std::vector<BenchmarkResult> benchmarkThreadCounts(
             throw std::invalid_argument("Thread counts must be greater than zero.");
         }
 
-        results.push_back(benchmarkFilter(input, filter, numThreads));
+        cv::Mat parallelOutput;
+        const Clock::time_point parallelStart = Clock::now();
+        processParallel(input, parallelOutput, filter, numThreads);
+        const Clock::time_point parallelEnd = Clock::now();
+        const double parallelMilliseconds =
+            elapsedMilliseconds(parallelStart, parallelEnd);
+
+        benchmark.results.push_back({
+            filter,
+            numThreads,
+            sequentialMilliseconds,
+            parallelMilliseconds,
+            parallelMilliseconds > 0.0
+                ? sequentialMilliseconds / parallelMilliseconds
+                : 0.0,
+            imagesEquivalent(benchmark.sequentialOutput, parallelOutput)});
+
+        benchmark.lastParallelOutput = parallelOutput;
     }
 
-    return results;
+    return benchmark;
 }
 
 void writeBenchmarkResults(

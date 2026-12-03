@@ -64,7 +64,6 @@ int main()
         cout << "Height: " << image.rows << "\n";
 
         const vector<int> threadCounts = defaultThreadCounts();
-        const int outputThreads = threadCounts.back();
         const vector<Filter> filters = {
             Filter::Gaussian,
             Filter::Sobel};
@@ -73,46 +72,40 @@ int main()
 
         for (const Filter filter : filters)
         {
-            Mat sequentialOutput;
-            Mat parallelOutput;
+            const FilterBenchmark benchmark =
+                benchmarkThreadCounts(image, filter, threadCounts);
 
-            processSequential(image, sequentialOutput, filter);
-            processParallel(image, parallelOutput, filter, outputThreads);
+            for (const BenchmarkResult &result : benchmark.results)
+            {
+                if (!result.outputsEquivalent)
+                {
+                    cerr << "Sequential and parallel outputs are not equivalent for "
+                         << filterName(result.filter) << " with "
+                         << result.numThreads << " threads.\n";
+                    return 1;
+                }
+            }
 
             const string baseName =
                 filter == Filter::Gaussian ? "gaussian" : "sobel";
 
             if (!saveImage(
                     "images/output/" + baseName + "_sequential.png",
-                    sequentialOutput) ||
+                    benchmark.sequentialOutput) ||
                 !saveImage(
                     "images/output/" + baseName + "_parallel.png",
-                    parallelOutput))
+                    benchmark.lastParallelOutput))
             {
                 return 1;
             }
-
-            const vector<BenchmarkResult> filterResults =
-                benchmarkThreadCounts(image, filter, threadCounts);
 
             allResults.insert(
                 allResults.end(),
-                filterResults.begin(),
-                filterResults.end());
+                benchmark.results.begin(),
+                benchmark.results.end());
         }
 
         printBenchmarkResults(allResults);
-
-        for (const BenchmarkResult &result : allResults)
-        {
-            if (!result.outputsEquivalent)
-            {
-                cerr << "Sequential and parallel outputs are not equivalent for "
-                     << filterName(result.filter) << " with "
-                     << result.numThreads << " threads.\n";
-                return 1;
-            }
-        }
 
         writeBenchmarkResults(
             "images/output/benchmark_results.csv",

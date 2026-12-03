@@ -17,14 +17,16 @@ struct BenchmarkResult
     bool outputsEquivalent;
 };
 
+struct FilterBenchmark
+{
+    std::vector<BenchmarkResult> results;
+    cv::Mat sequentialOutput;
+    cv::Mat lastParallelOutput;
+};
+
 std::vector<int> defaultThreadCounts();
 
-BenchmarkResult benchmarkFilter(
-    const cv::Mat &input,
-    Filter filter,
-    int numThreads);
-
-std::vector<BenchmarkResult> benchmarkThreadCounts(
+FilterBenchmark benchmarkThreadCounts(
     const cv::Mat &input,
     Filter filter,
     const std::vector<int> &threadCounts);
