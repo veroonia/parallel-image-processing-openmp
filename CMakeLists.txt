@@ -81,3 +81,16 @@ add_test(NAME gaussian_test COMMAND gaussian_test)
 set_tests_properties(gaussian_test PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
+
+add_executable(sobel_test
+    tests/test_sobel.cpp
+    src/sobel.cpp
+)
+
+target_include_directories(sobel_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${OpenCV_INCLUDE_DIRS}
+)
+
+target_link_libraries(sobel_test PRIVATE ${OpenCV_LIBS})
+add_test(NAME sobel_test COMMAND sobel_test)
