@@ -61,6 +61,13 @@ figure { overflow: hidden; margin: 0; border: 1px solid var(--line); border-radi
 figure img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #252822; }
 figcaption { padding: 14px 16px; font-weight: 650; }
 .table-scroll { margin-top: 12px; overflow-x: auto; }
+.speedup-panel { margin-bottom: 16px; }
+.chart-summary { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 8px; padding: 0; list-style: none; }
+.chart-summary li { display: flex; align-items: baseline; gap: 8px; font-size: .9rem; }
+.chart-summary li::before { content: ""; align-self: center; display: inline-block; width: 11px; height: 11px; background: var(--series-color); border-radius: 50%; flex-shrink: 0; }
+.chart-summary li[data-filter="sobel"]::before { border-radius: 2px; }
+#speedup-chart { display: block; width: 100%; height: 270px; }
+.chart-note { color: var(--muted); font-size: .9rem; margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-size: .875rem; }

@@ -21,6 +21,12 @@ let previewUrl;
 let csvUrl;
 let busy = false;
 let activeStep;
+const chart = byId("speedup-chart");
+const series = [
+    { key: "gaussian", label: "Gaussian", color: "#496914", dash: [] },
+    { key: "sobel", label: "Sobel", color: "#895082", dash: [6, 4] },
+];
+let chartRows = [];
 
 function setStep(key, status) {
     const step = steps.get(key);
@@ -38,6 +44,8 @@ function resetResults() {
     csvUrl = undefined;
     byId("image-results").replaceChildren();
     byId("timings").replaceChildren();
+    byId("fastest-configurations").replaceChildren();
+    chartRows = [];
     errorMessage.hidden = true;
     for (const key of steps.keys()) setStep(key, "waiting");
     activeStep = undefined;
@@ -86,6 +94,100 @@ function setBusy(value) {
     run.disabled = value || !selectedFile;
 }
 
+function drawSpeedupChart() {
+    if (!chartRows.length || !chart.clientWidth) return;
+
+    const width = chart.clientWidth;
+    const height = chart.clientHeight;
+    const density = window.devicePixelRatio || 1;
+    chart.width = Math.round(width * density);
+    chart.height = Math.round(height * density);
+    const ctx = chart.getContext("2d");
+    ctx.scale(density, density);
+    ctx.font = "13px system-ui";
+
+    const left = 44;
+    const right = width - 46;
+    const top = 18;
+    const bottom = height - 53;
+    const threads = [...new Set(chartRows.map((row) => Number(row.threads)))].sort((a, b) => a - b);
+    const maxSpeedup = Math.max(1.25, ...chartRows.map((row) => Number(row.speedup)));
+    const ceiling = Math.ceil(maxSpeedup * 2) / 2;
+    const x = (threadsRequested) => left + (right - left) *
+        (threadsRequested - threads[0]) / Math.max(1, threads.at(-1) - threads[0]);
+    const y = (speedup) => bottom - (bottom - top) * speedup / ceiling;
+
+    function rule(speedup, color, dash = []) {
+        ctx.strokeStyle = color;
+        ctx.setLineDash(dash);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(left, y(speedup));
+        ctx.lineTo(right, y(speedup));
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = "#575b51";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let tick = 0; tick <= 4; tick++) {
+        const value = tick * ceiling / 4;
+        rule(value, "#dedfd6");
+        ctx.fillText(`${Number(value.toFixed(2))}×`, left - 7, y(value));
+    }
+    rule(1, "#575b51", [4, 4]);
+    ctx.textAlign = "left";
+    ctx.fillText("1×", right + 7, y(1));
+    ctx.textAlign = "center";
+    for (const count of threads) ctx.fillText(count, x(count), bottom + 15);
+    ctx.fillText("OpenMP threads requested", (left + right) / 2, height - 12);
+
+    for (const { key, color, dash } of series) {
+        const points = chartRows.filter((row) => row.filter === key)
+            .sort((a, b) => Number(a.threads) - Number(b.threads));
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        points.forEach((row, index) => {
+            const pointX = x(Number(row.threads));
+            const pointY = y(Number(row.speedup));
+            if (index === 0) ctx.moveTo(pointX, pointY);
+            else ctx.lineTo(pointX, pointY);
+        });
+        ctx.stroke();
+        for (const row of points) {
+            const pointX = x(Number(row.threads));
+            const pointY = y(Number(row.speedup));
+            if (key === "gaussian") {
+                ctx.beginPath();
+                ctx.arc(pointX, pointY, 4, 0, 2 * Math.PI);
+                ctx.fill();
+            } else {
+                ctx.fillRect(pointX - 4, pointY - 4, 8, 8);
+            }
+        }
+    }
+}
+
+new ResizeObserver(drawSpeedupChart).observe(chart);
+
+function showSpeedupChart(rows) {
+    chartRows = rows;
+    for (const { key, label, color } of series) {
+        const [fastest] = rows.filter((row) => row.filter === key)
+            .sort((a, b) => Number(a.parallel_ms) - Number(b.parallel_ms));
+        if (!fastest) continue;
+        const item = document.createElement("li");
+        item.dataset.filter = key;
+        item.style.setProperty("--series-color", color);
+        item.textContent = `${label} fastest · ${fastest.threads} requested ${fastest.threads === "1" ? "thread" : "threads"} · ${Number(fastest.speedup).toFixed(2)}×`;
+        byId("fastest-configurations").append(item);
+    }
+    drawSpeedupChart();
+}
+
 function showResults(event) {
     for (const [key, label] of Object.entries(labels)) {
         const figure = document.createElement("figure");
@@ -113,6 +215,7 @@ function showResults(event) {
     csvUrl = URL.createObjectURL(new Blob([event.csv], { type: "text/csv" }));
     byId("download").href = csvUrl;
     results.hidden = false;
+    showSpeedupChart(event.rows);
 }
 
 fileInput.addEventListener("change", () => {

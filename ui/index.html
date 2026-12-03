@@ -55,6 +55,13 @@
                 <a id="download" class="secondary" download="benchmark_results.csv">Download CSV</a>
             </div>
             <div id="image-results" class="image-results"></div>
+            <section class="benchmark speedup-panel" aria-labelledby="speedup-heading">
+                <h3 id="speedup-heading">Speedup by thread count</h3>
+                <ul id="fastest-configurations" class="chart-summary"></ul>
+                <canvas id="speedup-chart" role="img"
+                    aria-label="Gaussian and Sobel speedup by requested OpenMP thread count. Exact values are in the benchmark table."></canvas>
+                <p class="chart-note">Above 1× is faster than the sequential run. Below 1× is slower.</p>
+            </section>
             <div class="benchmark">
                 <h3>Benchmark timings</h3>
                 <div class="table-scroll">
