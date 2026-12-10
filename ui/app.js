@@ -203,10 +203,18 @@ function showResults(event) {
     for (const row of event.rows) {
         const tr = document.createElement("tr");
         const format = (value) => Number(value).toFixed(3);
+        const sequentialTime = Number(row.sequential_ms);
+        const parallelTime = Number(row.parallel_ms);
+        let faster = "Tie";
+        if (sequentialTime < parallelTime) {
+            faster = "Sequential";
+        } else if (parallelTime < sequentialTime) {
+            faster = "OpenMP";
+        }
         const cells = [
             row.filter === "gaussian" ? "Gaussian blur" : "Sobel edges",
-            row.threads, format(row.sequential_ms), format(row.parallel_ms),
-            `${format(row.speedup)}×`, row.equivalent === "true" ? "Yes" : "No",
+            row.threads, format(sequentialTime), format(parallelTime),
+            `${format(row.speedup)}×`, faster, row.equivalent === "true" ? "Yes" : "No",
         ];
         for (const value of cells) tr.insertCell().textContent = value;
         byId("timings").append(tr);
