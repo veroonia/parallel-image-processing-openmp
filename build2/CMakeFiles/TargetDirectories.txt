@@ -1,0 +1,6 @@
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/image_processor.dir
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/gaussian_test.dir
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/sobel_test.dir
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/test.dir
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/edit_cache.dir
+C:/Users/Norhan Khaled/source/repos/parallel-image-processing-openmp/build2/CMakeFiles/rebuild_cache.dir
